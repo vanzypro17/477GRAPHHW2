@@ -3,6 +3,7 @@
 #include "parser.h"
 #include "vec3.h"
 
+const float PI = 3.14159265358979f;
 
 struct Matris{
     float m[4][4];
@@ -89,6 +90,89 @@ Matris make_scaling_matris(const Transformation& t){
     temp.m[2][2] = t.value.c;
 
     return temp;
+}
+
+Matris make_composite_rotation_matris(const Vec3& axis , float angle){
+    Vec3 u;
+    u = normalize(axis);
+
+    Vec3 v;
+    float a ,b,c;
+    a = fabs(u.a);
+    b = fabs(u.b);
+    c = fabs(u.c);
+
+    if(a <= b && a <= c){
+        v.a = 0;
+        v.b = -(u.c);
+        v.c = u.b;
+    }
+    else if( b <= a && b <= c){
+        v.b = 0;
+        v.a = -(u.c);
+        v.c = u.a;
+    }
+    else{
+        v.c = 0;
+        v.a = -(u.b);
+        v.b = u.a;
+    }
+
+    v = normalize(v);
+
+    Vec3 w = cross(u,v);
+
+    Matris rotation_matris;make_it_identity(rotation_matris);
+
+
+    rotation_matris.m[1][1] = cos(angle * PI / 180);
+    rotation_matris.m[1][2] = - sin(angle * PI / 180);
+    rotation_matris.m[2][1] = sin(angle * PI / 180);
+    rotation_matris.m[2][2] = cos(angle * PI / 180);
+
+
+    Matris M;make_it_identity(M);
+    Matris Minusone;make_it_identity(Minusone);
+
+    M.m[0][0] = u.a;M.m[0][1] = u.b;M.m[0][2] = u.c;M.m[0][3] = 0;
+    M.m[1][0] = v.a;M.m[1][1] = v.b;M.m[1][2] = v.c;M.m[1][3] = 0;
+    M.m[2][0] = w.a;M.m[2][1] = w.b;M.m[2][2] = w.c;M.m[2][3] = 0;
+    M.m[3][0] = 0;M.m[3][1] = 0;M.m[3][2] = 0;M.m[3][3] = 1;
+
+
+    Minusone.m[0][0] = u.a;Minusone.m[0][1] = v.a;Minusone.m[0][2] = w.a;Minusone.m[0][3] = 0;
+    Minusone.m[1][0] = u.b;Minusone.m[1][1] = v.b;Minusone.m[1][2] = w.b;Minusone.m[1][3] = 0;
+    Minusone.m[2][0] = u.c;Minusone.m[2][1] = v.c;Minusone.m[2][2] = w.c;Minusone.m[2][3] = 0;
+    Minusone.m[3][0] = 0;Minusone.m[3][1] = 0;Minusone.m[3][2] = 0;Minusone.m[3][3] = 1;
+
+    Matris result;
+
+    result = matrisproduct(Minusone , rotation_matris);
+    result = matrisproduct(result , M);
+
+    return result;
+}
+
+Matris make_matris_of_instance(const Instance& instance){
+    Matris result;make_it_identity(result);
+    for(int i = 0; i < instance.transformations.size() ; i++ ){
+        Transformation t = instance.transformations[i];
+        if(t.type == "translation"){
+            Matris temp1 = make_translation_matris(t);
+            result = matrisproduct(temp1 , result);
+        }
+        else if(t.type == "scaling"){
+            Matris temp1 = make_scaling_matris(t);
+            result = matrisproduct(temp1 , result);
+
+        }
+        else{
+            Matris temp1 = make_composite_rotation_matris(t.value , t.angle);
+            result = matrisproduct(temp1 , result);
+        }
+        
+    }
+    return result;
 }
 
 
