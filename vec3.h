@@ -20,6 +20,16 @@ inline Vec3 operator-(Vec3 u , Vec3 v){
     return sonuc;
 }
 
+inline Vec3 operator-(Vec3 u){
+    Vec3 sonuc;
+    sonuc.a = -(u.a);
+    sonuc.b = -(u.b);
+    sonuc.c = -(u.c);
+
+    return sonuc;
+
+}
+
 inline Vec3 operator*(Vec3 u , float s){
     Vec3 sonuc;
     sonuc.a = u.a * s;

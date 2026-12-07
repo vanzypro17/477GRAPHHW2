@@ -65,9 +65,11 @@ struct Camera{
     int id;
     std::string type;
     Vec3 e;
-    Vec3 gaze;
-    Vec3 up;
+    Vec3 u = {0 , 0, 0};
+    Vec3 gaze = {0 , 0, 0};
+    Vec3 up = {0 , 0, 0};
     Vec3 w = {0,0,0};
+    Vec3 v = {0,0,0};
     ImagePlane image_plane;
     std::string output_name;
     
