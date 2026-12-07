@@ -287,6 +287,41 @@ int main(int argc , char* argv[]){
                 Vertex first_point = scene.vertices[current_int3.a - 1];
                 Vertex second_point = scene.vertices[current_int3.b - 1];
                 Vertex third_point = scene.vertices[current_int3.c - 1];
+                if(scene.culling == true){
+                    Vec4 A1 = {first_point.position.a , first_point.position.b , first_point.position.c , 1};
+                    Vec4 A = matriscarpipoint(transform_instance , A1);
+                    Vec4 A2 = matriscarpipoint(mcam , A);
+    
+                    Vec4 B1 = {second_point.position.a , second_point.position.b , second_point.position.c , 1};
+                    Vec4 B = matriscarpipoint(transform_instance , B1);
+                    Vec4 B2 = matriscarpipoint(mcam , B);
+    
+    
+                    Vec4 C1 = {third_point.position.a , third_point.position.b , third_point.position.c , 1};
+                    Vec4 C = matriscarpipoint(transform_instance , C1);
+                    Vec4 C2 = matriscarpipoint(mcam , C);
+    
+                    Vec3 A3 = {A2.m[0] ,A2.m[1] , A2.m[2]};
+                    Vec3 B3 = {B2.m[0] ,B2.m[1] , B2.m[2]};
+                    Vec3 C3 = {C2.m[0] ,C2.m[1] , C2.m[2]};
+    
+                    Vec3 normal = cross(B3-A3 , C3 -A3);
+    
+                    if(dot(A3 , normal) > 0 ){
+                        continue;
+                    }
+                }
+
+                
+
+
+
+                
+
+
+
+                
+
 
 
                 ScreenVertex point1 = p2sc(first_point , transform_instance , mcam , projection , vp);
