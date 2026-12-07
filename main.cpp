@@ -2,9 +2,14 @@
 #include <iostream>
 #include "parser.h"
 #include "vec3.h"
+#include "ppm.h"
+#include <cmath>
 
 const float PI = 3.14159265358979f;
-
+struct ScreenVertex{
+    float x,y,z;
+    Vec3 color;
+};
 struct Matris{
     float m[4][4];
 };
@@ -195,6 +200,24 @@ Matris make_mcam(Camera& camera){
 }
 
 
+ScreenVertex p2sc(const Vertex& first_point , const Matris& transform_instance , const Matris& mcam , const Matris& projection , const Matris& vp){
+    Vec4 first_pointin4 = {first_point.position.a , first_point.position.b , first_point.position.c ,  1};
+    first_pointin4 = matriscarpipoint(transform_instance , first_pointin4);
+    Vec4 pos_relative_to_cam = matriscarpipoint(mcam , first_pointin4);
+    Vec4 after_projection = matriscarpipoint(projection , pos_relative_to_cam);
+    Vec4 temp = after_projection;
+    temp = {temp.m[0] / temp.m[3] , temp.m[1] / temp.m[3] , temp.m[2] / temp.m[3] , 1};
+    Vec4 temp2 = matriscarpipoint(vp , temp);
+    ScreenVertex sc;
+    sc.color = first_point.color;
+    sc.x = temp2.m[0];
+    sc.y = temp2.m[1];
+    sc.z = temp2.m[2];
+    return sc;
+
+
+}
+
 
 
 
@@ -211,6 +234,8 @@ int main(int argc , char* argv[]){
     }
     
     Scene scene  = loadscene(argv[1]);
+    
+    
 
     for(int i = 0 ; i < scene.cameras.size() ; i++){
         Camera current_camera = scene.cameras[i];
@@ -243,6 +268,56 @@ int main(int argc , char* argv[]){
         vp.m[0][0] = current_image_plane.hres / 2.f;vp.m[0][3] = (current_image_plane.hres / 2.f) - 0.5;
         vp.m[1][1] = current_image_plane.vres / 2.f;vp.m[1][3] = (current_image_plane.vres / 2.f) - 0.5;
         vp.m[2][2] = 1 / 2.f;vp.m[2][3] = 1 / 2.f;
+
+        Image image = create_image(current_image_plane.hres, current_image_plane.vres, scene.backgroundcolor);
+        
+
+        for(int j = 0 ; j < scene.instances.size() ; j++){
+            Instance current_instance = scene.instances[j];
+            Matris transform_instance = make_matris_of_instance(current_instance);
+            int meshid = current_instance.mesh_id;
+            const Mesh& current_mesh = scene.meshes[meshid - 1];
+            for(int k = 0 ; k < current_mesh.triangles.size(); k++){
+                Int3 current_int3 = current_mesh.triangles[k];
+                Vertex first_point = scene.vertices[current_int3.a - 1];
+                Vertex second_point = scene.vertices[current_int3.b - 1];
+                Vertex third_point = scene.vertices[current_int3.c - 1];
+
+
+                ScreenVertex point1 = p2sc(first_point , transform_instance , mcam , projection , vp);
+                
+                ScreenVertex point2 = p2sc(second_point , transform_instance , mcam , projection , vp);
+                ScreenVertex point3 = p2sc(third_point , transform_instance , mcam , projection , vp);
+
+                set_pixel(image, std::lround(point1.x), std::lround(point1.y), point1.color);
+                set_pixel(image, std::lround(point2.x), std::lround(point2.y), point2.color);
+                set_pixel(image, std::lround(point3.x), std::lround(point3.y), point3.color);
+
+
+
+
+                
+                // Vec4 first_pointin4 = {first_point.position.a , first_point.position.b , first_point.position.c ,  1};
+                // first_pointin4 = matriscarpipoint(transform_instance , first_pointin4);
+                // Vec4 pos_relative_to_cam = matriscarpipoint(mcam , first_pointin4);
+                // Vec4 after_projection = matriscarpipoint(projection , pos_relative_to_cam);
+                // Vec4 temp = after_projection;
+                // temp = {temp.m[0] / temp.m[3] , temp.m[1] / temp.m[3] , temp.m[2] / temp.m[3] , 1};
+                // Vec4 temp2 = matriscarpipoint(vp , temp);
+                // ScreenVertex sc;
+                // sc.color = first_point.color;
+                // sc.x = temp2.m[0];
+                // sc.y = temp2.m[1];
+                // sc.z = temp2.m[2];
+
+
+
+
+
+            }
+
+        }
+        write_ppm(image, current_camera.output_name);
 
 
 
