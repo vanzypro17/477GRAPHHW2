@@ -243,6 +243,9 @@ int main(int argc , char* argv[]){
         Camera current_camera = scene.cameras[i];
         ImagePlane current_image_plane = current_camera.image_plane;
         float r , l, t ,b ,n,f;
+        std::vector<float> zbuffer(current_image_plane.hres * current_image_plane.vres , 1);
+
+
         r = current_image_plane.r;
         l = current_image_plane.l;
         t = current_image_plane.t;
@@ -315,7 +318,11 @@ int main(int argc , char* argv[]){
                         if(beta + gamma <= 1 && beta >= 0 && gamma >=0){
                             float alfa = (1 - beta) - gamma;
                             Vec3 color = (point1.color * alfa) + (point2.color * beta) + (point3.color * gamma);
-                            set_pixel(image , p , l , color);
+                            float z = (point1.z *alfa) + (point2.z * beta) + (point3.z * gamma);
+                            if(z <= zbuffer[current_image_plane.hres * l + p]){
+                                set_pixel(image , p , l , color);
+                                zbuffer[current_image_plane.hres * l + p] = z;
+                            }
                         }
                         
                         
