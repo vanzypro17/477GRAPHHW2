@@ -216,8 +216,180 @@ ScreenVertex p2sc(const Vertex& first_point , const Matris& transform_instance ,
     sc.y = temp2.m[1];
     sc.z = temp2.m[2];
     return sc;
+}
+Vec4 p2sc_part1(const Vertex& first_point , const Matris& transform_instance , const Matris& mcam , const Matris& projection){
+    Vec4 first_pointin4 = {first_point.position.a , first_point.position.b , first_point.position.c ,  1};
+    first_pointin4 = matriscarpipoint(transform_instance , first_pointin4);
+    Vec4 pos_relative_to_cam = matriscarpipoint(mcam , first_pointin4);
+    Vec4 after_projection = matriscarpipoint(projection , pos_relative_to_cam);
+    return after_projection;
+}
+ScreenVertex p2sc_part2(const Vertex& first_point , Vec4 after_projection, const Matris& vp){
+    Vec4 temp = after_projection;
+    temp = {temp.m[0] / temp.m[3] , temp.m[1] / temp.m[3] , temp.m[2] / temp.m[3] , 1};
+    Vec4 temp2 = matriscarpipoint(vp , temp);
+    ScreenVertex sc;
+    sc.color = first_point.color;
+    sc.x = temp2.m[0];
+    sc.y = temp2.m[1];
+    sc.z = temp2.m[2];
+    return sc;
+}
 
+bool clipping(Vec4& v1, Vec4& v2, Vec3& color1, Vec3& color2) {
+    float d1, d2, t;
 
+    // SOL (x >= -w)
+    d1 = v1.m[0] + v1.m[3];
+    d2 = v2.m[0] + v2.m[3];
+    if (d1 < 0 && d2 < 0) return false;
+    else if (d1 < 0) {
+        t = d1 / (d1 - d2);
+        v1.m[0] += t * (v2.m[0] - v1.m[0]);
+        v1.m[1] += t * (v2.m[1] - v1.m[1]);
+        v1.m[2] += t * (v2.m[2] - v1.m[2]);
+        v1.m[3] += t * (v2.m[3] - v1.m[3]);
+        color1.a += t * (color2.a - color1.a);
+        color1.b += t * (color2.b - color1.b);
+        color1.c += t * (color2.c - color1.c);
+    }
+    else if (d2 < 0) {
+        t = d1 / (d1 - d2);
+        v2.m[0] = v1.m[0] + t * (v2.m[0] - v1.m[0]);
+        v2.m[1] = v1.m[1] + t * (v2.m[1] - v1.m[1]);
+        v2.m[2] = v1.m[2] + t * (v2.m[2] - v1.m[2]);
+        v2.m[3] = v1.m[3] + t * (v2.m[3] - v1.m[3]);
+        color2.a = color1.a + t * (color2.a - color1.a);
+        color2.b = color1.b + t * (color2.b - color1.b);
+        color2.c = color1.c + t * (color2.c - color1.c);
+    }
+
+    // SAĞ (x <= w)
+    d1 = v1.m[3] - v1.m[0];
+    d2 = v2.m[3] - v2.m[0];
+    if (d1 < 0 && d2 < 0) return false;
+    else if (d1 < 0) {
+        t = d1 / (d1 - d2);
+        v1.m[0] += t * (v2.m[0] - v1.m[0]);
+        v1.m[1] += t * (v2.m[1] - v1.m[1]);
+        v1.m[2] += t * (v2.m[2] - v1.m[2]);
+        v1.m[3] += t * (v2.m[3] - v1.m[3]);
+        color1.a += t * (color2.a - color1.a);
+        color1.b += t * (color2.b - color1.b);
+        color1.c += t * (color2.c - color1.c);
+    }
+    else if (d2 < 0) {
+        t = d1 / (d1 - d2);
+        v2.m[0] = v1.m[0] + t * (v2.m[0] - v1.m[0]);
+        v2.m[1] = v1.m[1] + t * (v2.m[1] - v1.m[1]);
+        v2.m[2] = v1.m[2] + t * (v2.m[2] - v1.m[2]);
+        v2.m[3] = v1.m[3] + t * (v2.m[3] - v1.m[3]);
+        color2.a = color1.a + t * (color2.a - color1.a);
+        color2.b = color1.b + t * (color2.b - color1.b);
+        color2.c = color1.c + t * (color2.c - color1.c);
+    }
+
+    // ÜST (y <= w)
+    d1 = v1.m[3] - v1.m[1];
+    d2 = v2.m[3] - v2.m[1];
+    if (d1 < 0 && d2 < 0) return false;
+    else if (d1 < 0) {
+        t = d1 / (d1 - d2);
+        v1.m[0] += t * (v2.m[0] - v1.m[0]);
+        v1.m[1] += t * (v2.m[1] - v1.m[1]);
+        v1.m[2] += t * (v2.m[2] - v1.m[2]);
+        v1.m[3] += t * (v2.m[3] - v1.m[3]);
+        color1.a += t * (color2.a - color1.a);
+        color1.b += t * (color2.b - color1.b);
+        color1.c += t * (color2.c - color1.c);
+    }
+    else if (d2 < 0) {
+        t = d1 / (d1 - d2);
+        v2.m[0] = v1.m[0] + t * (v2.m[0] - v1.m[0]);
+        v2.m[1] = v1.m[1] + t * (v2.m[1] - v1.m[1]);
+        v2.m[2] = v1.m[2] + t * (v2.m[2] - v1.m[2]);
+        v2.m[3] = v1.m[3] + t * (v2.m[3] - v1.m[3]);
+        color2.a = color1.a + t * (color2.a - color1.a);
+        color2.b = color1.b + t * (color2.b - color1.b);
+        color2.c = color1.c + t * (color2.c - color1.c);
+    }
+
+    // ALT (y >= -w)
+    d1 = v1.m[1] + v1.m[3];
+    d2 = v2.m[1] + v2.m[3];
+    if (d1 < 0 && d2 < 0) return false;
+    else if (d1 < 0) {
+        t = d1 / (d1 - d2);
+        v1.m[0] += t * (v2.m[0] - v1.m[0]);
+        v1.m[1] += t * (v2.m[1] - v1.m[1]);
+        v1.m[2] += t * (v2.m[2] - v1.m[2]);
+        v1.m[3] += t * (v2.m[3] - v1.m[3]);
+        color1.a += t * (color2.a - color1.a);
+        color1.b += t * (color2.b - color1.b);
+        color1.c += t * (color2.c - color1.c);
+    }
+    else if (d2 < 0) {
+        t = d1 / (d1 - d2);
+        v2.m[0] = v1.m[0] + t * (v2.m[0] - v1.m[0]);
+        v2.m[1] = v1.m[1] + t * (v2.m[1] - v1.m[1]);
+        v2.m[2] = v1.m[2] + t * (v2.m[2] - v1.m[2]);
+        v2.m[3] = v1.m[3] + t * (v2.m[3] - v1.m[3]);
+        color2.a = color1.a + t * (color2.a - color1.a);
+        color2.b = color1.b + t * (color2.b - color1.b);
+        color2.c = color1.c + t * (color2.c - color1.c);
+    }
+
+    // YAKIN (z >= -w)
+    d1 = v1.m[2] + v1.m[3];
+    d2 = v2.m[2] + v2.m[3];
+    if (d1 < 0 && d2 < 0) return false;
+    else if (d1 < 0) {
+        t = d1 / (d1 - d2);
+        v1.m[0] += t * (v2.m[0] - v1.m[0]);
+        v1.m[1] += t * (v2.m[1] - v1.m[1]);
+        v1.m[2] += t * (v2.m[2] - v1.m[2]);
+        v1.m[3] += t * (v2.m[3] - v1.m[3]);
+        color1.a += t * (color2.a - color1.a);
+        color1.b += t * (color2.b - color1.b);
+        color1.c += t * (color2.c - color1.c);
+    }
+    else if (d2 < 0) {
+        t = d1 / (d1 - d2);
+        v2.m[0] = v1.m[0] + t * (v2.m[0] - v1.m[0]);
+        v2.m[1] = v1.m[1] + t * (v2.m[1] - v1.m[1]);
+        v2.m[2] = v1.m[2] + t * (v2.m[2] - v1.m[2]);
+        v2.m[3] = v1.m[3] + t * (v2.m[3] - v1.m[3]);
+        color2.a = color1.a + t * (color2.a - color1.a);
+        color2.b = color1.b + t * (color2.b - color1.b);
+        color2.c = color1.c + t * (color2.c - color1.c);
+    }
+
+    // UZAK (z <= w)
+    d1 = v1.m[3] - v1.m[2];
+    d2 = v2.m[3] - v2.m[2];
+    if (d1 < 0 && d2 < 0) return false;
+    else if (d1 < 0) {
+        t = d1 / (d1 - d2);
+        v1.m[0] += t * (v2.m[0] - v1.m[0]);
+        v1.m[1] += t * (v2.m[1] - v1.m[1]);
+        v1.m[2] += t * (v2.m[2] - v1.m[2]);
+        v1.m[3] += t * (v2.m[3] - v1.m[3]);
+        color1.a += t * (color2.a - color1.a);
+        color1.b += t * (color2.b - color1.b);
+        color1.c += t * (color2.c - color1.c);
+    }
+    else if (d2 < 0) {
+        t = d1 / (d1 - d2);
+        v2.m[0] = v1.m[0] + t * (v2.m[0] - v1.m[0]);
+        v2.m[1] = v1.m[1] + t * (v2.m[1] - v1.m[1]);
+        v2.m[2] = v1.m[2] + t * (v2.m[2] - v1.m[2]);
+        v2.m[3] = v1.m[3] + t * (v2.m[3] - v1.m[3]);
+        color2.a = color1.a + t * (color2.a - color1.a);
+        color2.b = color1.b + t * (color2.b - color1.b);
+        color2.c = color1.c + t * (color2.c - color1.c);
+    }
+
+    return true;
 }
 
 void wireframe(const ScreenVertex& v1 , const ScreenVertex& v2 , Image& image){
@@ -228,6 +400,18 @@ void wireframe(const ScreenVertex& v1 , const ScreenVertex& v2 , Image& image){
     int x1 = std::lround(v2.x);
 
     int x0 = std::lround(v1.x);
+
+    x0 = std::max(x0 , 0);
+    x0 = std::min(x0 , image.width-1);
+
+    x1 = std::max(x1 , 0);
+    x1 = std::min(x1 , image.width-1);
+
+    y0 = std::max(y0 , 0);
+    y0 = std::min(y0 , image.height-1);
+
+    y1 = std::max(y1, 0);
+    y1 = std::min(y1 , image.height-1);
 
     float slope = (float(y1 - y0) / (x1 -x0));
     if(slope < 1 && slope >= 0){
@@ -438,18 +622,71 @@ int main(int argc , char* argv[]){
                         continue;
                     }
                 }
-                ScreenVertex point1 = p2sc(first_point , transform_instance , mcam , projection , vp);
-                
-                ScreenVertex point2 = p2sc(second_point , transform_instance , mcam , projection , vp);
-                ScreenVertex point3 = p2sc(third_point , transform_instance , mcam , projection , vp);
+                // Buraya p2sc first part gelcek ve bu operasyona alfa dedim.
+                Vec4 alfa1 = p2sc_part1(first_point , transform_instance , mcam , projection);
+                Vec4  alfa2= p2sc_part1(second_point , transform_instance , mcam , projection);
+                Vec4 alfa3 = p2sc_part1(third_point , transform_instance , mcam , projection);
+
+
+                // ScreenVertex point1 = p2sc(first_point , transform_instance , mcam , projection , vp);
+                // ScreenVertex point2 = p2sc(second_point , transform_instance , mcam , projection , vp);
+                // ScreenVertex point3 = p2sc(third_point , transform_instance , mcam , projection , vp);
 
                 if(current_instance.instance_type == "wireframe"){
-                    wireframe(point1 , point2 , image);
-                    wireframe(point2 , point3 , image);
-                    wireframe(point3 , point1 , image);
+                    // p2sc part2 den önce clippin yapcaz beybi beybi
+                    Vec4 tempalfa1 = alfa1;
+                    Vec4 tempalfa2 = alfa2;
+                    Vec4 tempalfa3 = alfa3;
+
+                    Vec3 tempcolor1 = first_point.color;
+                    Vec3 tempcolor2 = second_point.color;
+                    Vec3 tempcolor3 = third_point.color;
+
+
+                    if(clipping(tempalfa1 , tempalfa2 , tempcolor1 , tempcolor2)){
+                        ScreenVertex point1 = p2sc_part2(first_point , tempalfa1 , vp);
+                        ScreenVertex point2 = p2sc_part2(second_point ,tempalfa2 ,vp );
+                        point1.color = tempcolor1;
+                        point2.color = tempcolor2;
+                        wireframe(point1 , point2 , image);
+                    }
+                    Vec4 tempalfa1_1 = alfa1;
+                    Vec4 tempalfa2_1 = alfa2;
+                    Vec4 tempalfa3_1 = alfa3;
+
+                    Vec3 tempcolor1_1 = first_point.color;
+                    Vec3 tempcolor2_1 = second_point.color;
+                    Vec3 tempcolor3_1 = third_point.color;
+
+                    if(clipping(tempalfa2_1 , tempalfa3_1 , tempcolor2_1 , tempcolor3_1)){
+                        ScreenVertex point2 = p2sc_part2(second_point , tempalfa2_1 , vp);
+                        ScreenVertex point3 = p2sc_part2(third_point , tempalfa3_1 , vp);
+                        point2.color = tempcolor2_1;
+                        point3.color = tempcolor3_1;
+                        wireframe(point2 , point3 , image);
+                    }
+
+                    Vec4 tempalfa1_2 = alfa1;
+                    Vec4 tempalfa2_2 = alfa2;
+                    Vec4 tempalfa3_2 = alfa3;
+
+                    Vec3 tempcolor1_2 = first_point.color;
+                    Vec3 tempcolor2_2 = second_point.color;
+                    Vec3 tempcolor3_2 = third_point.color;
+
+                    if(clipping(tempalfa3_2 , tempalfa1_2 , tempcolor3_2 , tempcolor1_2)){
+                        ScreenVertex point3 = p2sc_part2(third_point , tempalfa3_2 , vp);
+                        ScreenVertex point1 = p2sc_part2(first_point, tempalfa1_2 , vp);
+                        point3.color = tempcolor3_2;
+                        point1.color = tempcolor1_2;
+                        wireframe(point3 , point1 , image);
+                    }
 
                 }
                 else{
+                    ScreenVertex point1 = p2sc_part2(first_point , alfa1 , vp);
+                    ScreenVertex point2 = p2sc_part2(second_point , alfa2 , vp);
+                    ScreenVertex point3 = p2sc_part2(third_point , alfa3 , vp);
                     float v1x = point1.x;float v1y = point1.y;
                     float v2x = point2.x;float v2y = point2.y;
                     float v3x = point3.x;float v3y = point3.y;
