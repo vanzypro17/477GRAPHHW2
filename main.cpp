@@ -438,96 +438,63 @@ int main(int argc , char* argv[]){
                         continue;
                     }
                 }
-
-                
-
-
-
-                
-
-
-
-                
-
-
-
                 ScreenVertex point1 = p2sc(first_point , transform_instance , mcam , projection , vp);
                 
                 ScreenVertex point2 = p2sc(second_point , transform_instance , mcam , projection , vp);
                 ScreenVertex point3 = p2sc(third_point , transform_instance , mcam , projection , vp);
 
-                float v1x = point1.x;float v1y = point1.y;
-                float v2x = point2.x;float v2y = point2.y;
-                float v3x = point3.x;float v3y = point3.y;
+                if(current_instance.instance_type == "wireframe"){
+                    wireframe(point1 , point2 , image);
+                    wireframe(point2 , point3 , image);
+                    wireframe(point3 , point1 , image);
 
-
-                int min_x = floor(std::min({point1.x , point2.x , point3.x}));
-                int max_x = ceil(std::max({point1.x , point2.x , point3.x}));
-                int min_y = floor(std::min({point1.y , point2.y , point3.y}));
-                int max_y = ceil(std::max({point1.y , point2.y , point3.y}));
-
-                float detA = ((v2x - v1x) * (v3y - v1y)) - ((v3x - v1x) * (v2y - v1y));
-
-
-                for(int p = min_x ; p < max_x ; p++){
-                    for(int l = min_y ; l < max_y ; l++){
-                        float detforbeta = ((p-v1x) * (v3y - v1y)) - ((l-v1y) * (v3x - v1x));
-                        float beta = detforbeta / detA;
-
-                        float detforgamma = ((v2x - v1x) * (l - v1y)) - ((p-v1x) * (v2y - v1y));
-                        float gamma = detforgamma/detA;
-
-                        if(beta + gamma <= 1 && beta >= 0 && gamma >=0){
-                            float alfa = (1 - beta) - gamma;
-                            Vec3 color = (point1.color * alfa) + (point2.color * beta) + (point3.color * gamma);
-                            float z = (point1.z *alfa) + (point2.z * beta) + (point3.z * gamma);
-                            if(z <= zbuffer[current_image_plane.hres * l + p]){
-                                set_pixel(image , p , l , color);
-                                zbuffer[current_image_plane.hres * l + p] = z;
-                            }
-                        }
-                        
-                        
-
-                    }
                 }
+                else{
+                    float v1x = point1.x;float v1y = point1.y;
+                    float v2x = point2.x;float v2y = point2.y;
+                    float v3x = point3.x;float v3y = point3.y;
+    
+    
+    
+    
+                    int min_x = floor(std::min({point1.x , point2.x , point3.x}));
+                    int max_x = ceil(std::max({point1.x , point2.x , point3.x}));
+                    int min_y = floor(std::min({point1.y , point2.y , point3.y}));
+                    int max_y = ceil(std::max({point1.y , point2.y , point3.y}));
+    
+                    float detA = ((v2x - v1x) * (v3y - v1y)) - ((v3x - v1x) * (v2y - v1y));
+    
+    
+                    for(int p = min_x ; p < max_x ; p++){
+                        for(int l = min_y ; l < max_y ; l++){
+                            float detforbeta = ((p-v1x) * (v3y - v1y)) - ((l-v1y) * (v3x - v1x));
+                            float beta = detforbeta / detA;
+    
+                            float detforgamma = ((v2x - v1x) * (l - v1y)) - ((p-v1x) * (v2y - v1y));
+                            float gamma = detforgamma/detA;
+    
+                            if(beta + gamma <= 1 && beta >= 0 && gamma >=0){
+                                float alfa = (1 - beta) - gamma;
+                                Vec3 color = (point1.color * alfa) + (point2.color * beta) + (point3.color * gamma);
+                                float z = (point1.z *alfa) + (point2.z * beta) + (point3.z * gamma);
+                                if(z <= zbuffer[current_image_plane.hres * l + p]){
+                                    set_pixel(image , p , l , color);
+                                    zbuffer[current_image_plane.hres * l + p] = z;
+                                }
+                            }
+    
+                            
+                            
+    
+                        }
+                    }
+                    
 
-
-
-
-                
-                // Vec4 first_pointin4 = {first_point.position.a , first_point.position.b , first_point.position.c ,  1};
-                // first_pointin4 = matriscarpipoint(transform_instance , first_pointin4);
-                // Vec4 pos_relative_to_cam = matriscarpipoint(mcam , first_pointin4);
-                // Vec4 after_projection = matriscarpipoint(projection , pos_relative_to_cam);
-                // Vec4 temp = after_projection;
-                // temp = {temp.m[0] / temp.m[3] , temp.m[1] / temp.m[3] , temp.m[2] / temp.m[3] , 1};
-                // Vec4 temp2 = matriscarpipoint(vp , temp);
-                // ScreenVertex sc;
-                // sc.color = first_point.color;
-                // sc.x = temp2.m[0];
-                // sc.y = temp2.m[1];
-                // sc.z = temp2.m[2];
-
-
-
-
-
+                }
             }
 
         }
         write_ppm(image, current_camera.output_name);
-
-
-
-
     }
-
-
-
-
-
-
-
     return 0;
 }
