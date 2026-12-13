@@ -220,6 +220,133 @@ ScreenVertex p2sc(const Vertex& first_point , const Matris& transform_instance ,
 
 }
 
+void wireframe(const ScreenVertex& v1 , const ScreenVertex& v2 , Image& image){
+    int y0 = std::lround(v1.y);
+
+    int y1 = std::lround(v2.y);
+
+    int x1 = std::lround(v2.x);
+
+    int x0 = std::lround(v1.x);
+
+    float slope = (float(y1 - y0) / (x1 -x0));
+    if(slope < 1 && slope >= 0){
+        ScreenVertex newv1 , newv2;
+        newv1 = v1;
+        newv2 = v2;
+        if(x1 < x0){
+            std::swap(x0,x1);
+            std::swap(y0,y1);
+            newv1 = v2;
+            newv2 = v1;
+        }
+
+        int y = y0;
+        float d = (y0-y1) + 0.5 * (x1-x0);
+
+        int step = 0;
+        int tot_step = x1 -x0;
+
+    
+        for(int x = x0 ; x <= x1 ; x++){
+            set_pixel(image , x , y ,  newv1.color * (1- (float(step) / tot_step))  + newv2.color * (float(step) / tot_step) );
+            step += 1;
+            if(d < 0){
+                y = y+1;
+                d += (y0 - y1) + (x1-x0);
+            }
+            else{
+                d += (y0 - y1);
+            }
+    
+        }
+    }
+    else if(slope >= 1){
+        ScreenVertex newv1 , newv2;
+        newv1 = v1;
+        newv2 = v2;
+        if(y0 > y1){
+            std::swap(y0,y1);
+            std::swap(x0,x1);
+            newv1 = v2;
+            newv2 = v1;
+        }
+        int step = 0;
+        int tot_step = y1 - y0;
+        int x = x0;
+        float d = 0.5 * (y0 -y1) + (x1-x0);
+        for(int y = y0 ; y <= y1 ; y++){
+            set_pixel(image , x , y ,  newv1.color * (1- (float(step) / tot_step))  + newv2.color * (float(step) / tot_step));
+            step += 1;
+            if(d > 0){
+                x = x+1;
+                d += (x1-x0) + (y0-y1);
+            }
+            else{
+                d += (x1-x0);
+            }
+    
+        }
+        
+    }
+    else if(slope < 0 && slope > -1){
+        ScreenVertex newv1 , newv2;
+        newv1 = v1;
+        newv2 = v2;
+        if(x0 > x1){
+            std::swap(y0,y1);
+            std::swap(x0,x1);
+            newv1 = v2;
+            newv2 = v1;
+        }
+        int step = 0;
+        int tot_step = x1-x0;
+        int y = y0;
+        float d = (y0-y1) - (0.5 * (x1-x0));
+    
+        for(int x = x0 ; x <= x1 ; x++){
+            set_pixel(image , x , y , newv1.color * (1- (float(step) / tot_step))  + newv2.color * (float(step) / tot_step));
+            step += 1;
+            if(d > 0){
+                y = y-1;
+                d += (y0 - y1) + (x0-x1);
+            }
+            else{
+                d += (y0 - y1);
+            }
+        }
+    }
+    else{
+        ScreenVertex newv1 , newv2;
+        newv1 = v1;
+        newv2 = v2;
+        if(y0 > y1){
+            std::swap(y0,y1);
+            std::swap(x0,x1);
+            newv1 = v2;
+            newv2 = v1;
+        }
+        int step = 0;
+        int tot_step = y1-y0;
+        int x = x0;
+        float d = (x1-x0) + (0.5 * (y1-y0));
+        for(int y = y0 ; y <= y1 ; y++){
+            set_pixel(image , x , y , newv1.color * (1- (float(step) / tot_step))  + newv2.color * (float(step) / tot_step));
+            step += 1;
+            if(d < 0){
+                x = x-1;
+                d += (x1-x0) + (y1-y0);
+            }
+            else{
+                d += (x1-x0);
+            }
+        }
+    }
+}
+
+
+
+
 
 
 
